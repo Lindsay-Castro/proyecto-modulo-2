@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | Alke Wallet</title>
+
+    <!--Bootstrap-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!--Estilos-->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+<body>
+    <header>
+<h1 class="text-center">Alke Wallet</h1>
+
+    </header>
+    <main>
+        <section class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div id="mensaje"></div>
+                    <h2 class="text-center mb-5">Inicio de sesión</h2>
+                    <form id="form-login">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Usuario</label>
+                            <input type="text" name="username" class="form-control" id="username" placeholder="Ingrese su nombre de usuario" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Ingrese contraseña</label>
+                            <input type="password" name="password" class="form-control" id="password" placeholder="Ingresa tu contraseña" required>
+                        </div>
+                        <div class="mt-5">
+                        <button class="btn btn-dark w-100" style="--bs-btn-bg: #6f42c1">Iniciar Sesión</button>
+                        </div>
+                    </form>
+                    <div class="text-center pt-3">
+                        <p>¿No tienes una cuenta? <a href="register.html" style="color: #a781ee;">Regístrate aquí</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <footer>
+<p class="text-center">© 2026 Alke Wallet. Todos los derechos reservados.</p>
+    </footer>
+
+<!--Bootstrap--> 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById("form-login").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+            const usuarioEncontrado = usuarios.find(function(user) {
+                return user.username === username && user.password === password;
+            });
+
+            if (usuarioEncontrado) {
+                localStorage.setItem("usuarioLogueado", JSON.stringify(usuarioEncontrado));
+
+                 // Mostrar mensaje de éxito
+                document.getElementById("mensaje").innerHTML = `
+                    <div class="alert alert-success alert-dismissible fade show">Inicio de sesión exitoso
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+
+                // Redirección
+                setTimeout(() => {
+                    window.location.href = "menu.html";
+                }, 3000);
+
+            } else { // Si no hubo coincidencia
+                document.getElementById("mensaje").innerHTML = `
+                    <div class="alert alert-danger alert-dismissible fade show">Usuario y/o contraseña incorrectos
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `; 
+            }
+        });
+    </script>
+
+</body>
+</html>

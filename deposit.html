@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depositar Dinero | Alke Wallet</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <header style="position: relative; z-index: 1050;">
+        <nav class="navbar navbar-expand-lg py-3 shadow-sm" style="background-color: #6f42dc;">
+            <div class="container">
+                <a class="navbar-brand text-white fw-bold" href="menu.html">Alke Wallet</a>
+                <button class="navbar-toggler border-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse w-100" id="navbarNav" style="background-color: #6f42dc; z-index: 1060;">
+                    <ul class="navbar-nav gap-2 me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-white opacity-75 px-3" href="menu.html">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white opacity-75 px-3" href="sendmoney.html">Enviar dinero</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white opacity-75 px-3" href="transaction.html">Ver Movimientos</a>
+                        </li> 
+                    </ul>
+                    <div class="navbar-nav ms-auto pt-2 pt-lg-0">
+                        <button class="btn btn-sm btn-outline-light px-3 py-2" id="btn-logout">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container my-5 flex-grow-1 d-flex align-items-center justify-content-center">
+        <div class="row w-100 justify-content-center">
+            <div class="col-10">                
+                <div class="card shadow border-0 p-4">
+                    <div class="card-body">
+                        <h2 class="text-center fw-bold mb-4" style="color: #6f42c1;">Depositar Dinero</h2> 
+                        <div id="mensaje" class="mt-3"> </div>                    
+                        <form id="form-deposito">
+                            <div class="mb-3">
+                                <label for="monto" class="form-label fw-bold text-muted">Monto a depositar ($)</label>
+                                <input type="number" class="form-control form-control-lg border-2" id="monto" placeholder="Ej: 10000" min="0" required>
+                                <div class="form-text">El dinero se cargará inmediatamente a tu saldo disponible.</div>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-dark w-100" style="--bs-btn-bg: #6f42c1; border: none;">Confirmar Depósito</button>
+                                <a href="menu.html" class="btn btn-outline-secondary">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-4 mt-auto">
+        <p class="text-center mb-0 text-white opacity-50">© 2026 Alke Wallet. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+    //Validar que el usuario esté logueado
+    const usuarioLogueado = JSON.parse(localStorage.getItem("usuarioLogueado"));
+    if (!usuarioLogueado) {
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("form-deposito").addEventListener("submit", function(event) {
+        event.preventDefault(); // Evitamos que la página se recargue sola
+
+        // Capturar el monto ingresado
+        const montoIngresado = Number(document.getElementById("monto").value);
+
+        // Validar que sea un número válido y mayor que cero
+        if (montoIngresado > 0) {
+            // Sumar al saldo del usuario
+            if (usuarioLogueado.saldo === undefined) {
+                usuarioLogueado.saldo = 0;
+            }
+            
+            usuarioLogueado.saldo += montoIngresado;
+
+            // Guardar los datos actualizados del usuario en el LocalStorage
+            localStorage.setItem("usuarioLogueado", JSON.stringify(usuarioLogueado));
+
+            // Guardar historial de movimientos
+            const claveHistorial = "movimientos_" + usuarioLogueado.usuario;
+            let historial = JSON.parse(localStorage.getItem(claveHistorial)) || [];
+            
+            const nuevoMovimiento = {
+                tipo: "Depósito",
+                detalle: "Carga de saldo a cuenta",
+                monto: montoIngresado
+            };
+            
+            historial.push(nuevoMovimiento);
+            localStorage.setItem(claveHistorial, JSON.stringify(historial));
+
+
+            // Alerta verde
+            document.getElementById("mensaje").innerHTML = `
+                <div class="alert alert-success alert-dismissible fade show fw-bold shadow-sm" role="alert">
+                    ¡Depósito exitoso! Has cargado $${montoIngresado.toLocaleString('es-CL')} a tu cuenta.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+
+            // Redirigiendo
+            setTimeout(function() {
+                window.location.href = "menu.html";
+            }, 3000);
+
+        } else {
+            // Alerta roja por monto invalido
+            document.getElementById("mensaje").innerHTML = `
+                <div class="alert alert-danger alert-dismissible fade show fw-bold shadow-sm" role="alert">
+                    Por favor, ingresa un monto válido.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+    });
+
+    // Botón cerrar sesión
+    document.getElementById("btn-logout").addEventListener("click", function() {
+        localStorage.removeItem("usuarioLogueado");
+        window.location.href = "login.html";
+    });
+</script>
+</body>
+</html>

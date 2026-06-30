@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Dinero | Alke Wallet</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <header style="position: relative; z-index: 1050;">
+        <nav class="navbar navbar-expand-lg py-3 shadow-sm" style="background-color: #6f42dc;">
+            <div class="container">
+                <a class="navbar-brand text-white fw-bold" href="menu.html">Alke Wallet</a>
+                <button class="navbar-toggler border-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse w-100" id="navbarNav" style="background-color: #6f42dc; z-index: 1060;">
+                    <ul class="navbar-nav gap-2 me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-white opacity-75 px-3" href="menu.html">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white opacity-75 px-3" href="deposit.html">Depositar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white opacity-75 px-3" href="transaction.html">Ver Movimientos</a>
+                        </li> 
+                    </ul>
+                    <div class="navbar-nav ms-auto pt-2 pt-lg-0">
+                        <button class="btn btn-sm btn-outline-light px-3 py-2" id="btn-logout">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container my-5 flex-grow-1 d-flex align-items-center justify-content-center">
+        <div class="row w-100 justify-content-center">
+            <div class="col-10">                
+                <div class="card shadow border-0 p-4">
+                    <div class="card-body">
+                        <h2 class="text-center fw-bold mb-4" style="color: #6f42c1;">Enviar Dinero</h2> 
+                        
+                        <div id="mensaje" class="mt-2 mb-3"></div>      
+                        
+                        <form id="form-enviar">
+                            <div class="mb-3">
+                                <label for="destinatario" class="form-label fw-bold text-muted">Nombre del Destinatario (Usuario)</label>
+                                <input type="text" class="form-control border-2" id="destinatario" placeholder="Ej: JuanaPerez" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="monto" class="form-label fw-bold text-muted">Monto a enviar ($)</label>
+                                <input type="number" class="form-control form-control-lg border-2" id="monto" placeholder="Ej: 5000" min="100" required>
+                                <div class="form-text">El monto se descontará inmediatamente de tu saldo disponible.</div>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-dark w-100" style="--bs-btn-bg: #6f42c1; border: none;">Confirmar Transferencia</button>
+                                <a href="menu.html" class="btn btn-outline-secondary">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-4 mt-auto">
+        <p class="text-center mb-0 text-white opacity-50">© 2026 Alke Wallet. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    // Validar que el usuario esté logueado
+    const usuarioLogueado = JSON.parse(localStorage.getItem("usuarioLogueado"));
+    if (!usuarioLogueado) {
+        window.location.href = "login.html";
+    }
+
+    // Asegurar que el saldo exista
+    if (usuarioLogueado.saldo === undefined) {
+        usuarioLogueado.saldo = 0;
+    }
+
+    document.getElementById("form-enviar").addEventListener("submit", function(event) {
+        event.preventDefault(); 
+
+        const destinatario = document.getElementById("destinatario").value;
+        const montoAEnviar = Number(document.getElementById("monto").value);
+
+        // Validar si el usuario tiene fondos suficientes
+        if (montoAEnviar <= usuarioLogueado.saldo) {
+            
+            // Restar dinero
+            usuarioLogueado.saldo -= montoAEnviar;
+
+            // Guardar el saldo actualizado en LocalStorage
+            localStorage.setItem("usuarioLogueado", JSON.stringify(usuarioLogueado));
+
+            // Guardar el historial de movimientos
+            const claveHistorial = "movimientos_" + usuarioLogueado.usuario;
+            let historial = JSON.parse(localStorage.getItem(claveHistorial)) || [];
+            
+            const nuevoMovimiento = {
+                tipo: "Transferencia",
+                detalle: `Envío a destinatario: ${destinatario}`,
+                monto: montoAEnviar
+            };
+            
+            historial.push(nuevoMovimiento);
+            localStorage.setItem(claveHistorial, JSON.stringify(historial));
+
+
+            // Alerta exitosa
+            document.getElementById("mensaje").innerHTML = `
+                <div class="alert alert-success alert-dismissible fade show fw-bold shadow-sm" role="alert">
+                    ¡Transferencia exitosa! Enviaste $${montoAEnviar.toLocaleString('es-CL')} a ${destinatario}.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+
+            // Redirigiendo
+            setTimeout(function() {
+                window.location.href = "menu.html";
+            }, 3000);
+
+        } else {
+            // Alerta roja si el usuario no tiene saldo suficiente
+            document.getElementById("mensaje").innerHTML = `
+                <div class="alert alert-danger alert-dismissible fade show fw-bold shadow-sm" role="alert">
+                    Saldo insuficiente. Tu saldo actual es de $${usuarioLogueado.saldo.toLocaleString('es-CL')}.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+    });
+
+    // Botón cerrar sesión
+    document.getElementById("btn-logout").addEventListener("click", function() {
+        localStorage.removeItem("usuarioLogueado");
+        window.location.href = "login.html";
+    });
+</script>
+</body>
+</html>
